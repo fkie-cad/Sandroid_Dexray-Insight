@@ -45,8 +45,13 @@ PROJECT_ROOT = Path(__file__).parent.parent.parent
 
 
 def run_cli_command(cmd_args, **kwargs) -> subprocess.CompletedProcess[bytes]:
-    """Helper function to run CLI commands with proper environment setup"""
-    cmd = [sys.executable, "-m", "dexray_insight.asam"] + cmd_args
+    """Helper function to run CLI commands with proper environment setup.
+
+    Every run passes ``--no-cache``: an end-to-end test must analyse the APK, not
+    replay (and depend on the order of) an earlier test's full-hit cache entry,
+    and it must not read or write the user's ``~/.dexray_insight`` cache.
+    """
+    cmd = [sys.executable, "-m", "dexray_insight.asam"] + cmd_args + ["--no-cache"]
 
     # Set up environment for module execution
     env = dict(os.environ)
@@ -135,14 +140,13 @@ class TestRealAPKEndToEnd:
                 main_file = file_path
 
         assert main_file is not None, "Should create main results file"
+        # The main file deliberately leaves the assessment out; -s writes it to
+        # its own dexray_<name>_security_<timestamp>.json.
+        assert _security_file is not None, "Should create the security results file"
 
-        with open(main_file) as f:
-            output_data = json.load(f)
+        with open(_security_file) as f:
+            security = json.load(f)
 
-        # Should contain security assessment results
-        assert "security_assessment" in output_data, "Should contain security assessment"
-
-        security = output_data["security_assessment"]
         assert "findings" in security, "Security assessment should contain findings"
         assert "overall_risk_score" in security, "Security assessment should contain overall risk score"
 
@@ -187,13 +191,15 @@ class TestRealAPKEndToEnd:
         for module in expected_modules:
             assert module in output_data, f"Custom config should enable {module}"
 
-    def test_cli_console_output_format(self, ci_safe_apk_path, mock_external_apis):
+    def test_cli_console_output_format(self, ci_safe_apk_path, tmp_path, mock_external_apis):
         """
         Test CLI console output formatting.
         Validates that console output is properly formatted and informative.
         """
         # Note: CLI doesn't support --no-output-file, test with normal output
-        result = run_cli_command([str(ci_safe_apk_path)], capture_output=True, text=True, timeout=300)
+        result = run_cli_command(
+            [str(ci_safe_apk_path)], capture_output=True, text=True, timeout=300, cwd=str(tmp_path)
+        )
 
         assert result.returncode == 0, f"CLI console output should succeed. stderr: {result.stderr}"
 
@@ -324,7 +330,7 @@ class TestRealAPKE2ELocalDevelopment:
             env = dict(os.environ)
             env["PYTHONPATH"] = str(PROJECT_ROOT / "src")
 
-            cmd = [sys.executable, "-m", "dexray_insight.asam", str(apk_path)]
+            cmd = [sys.executable, "-m", "dexray_insight.asam", str(apk_path), "--no-cache"]
 
             try:
                 start_time = time.time()
@@ -415,17 +421,22 @@ class TestRealAPKE2ELocalDevelopment:
         with open(main_file) as f:
             output_data = json.load(f)
 
-        # Validate comprehensive analysis results
+        # Validate comprehensive analysis results (string results are part of
+        # in_depth_analysis; the security assessment has its own file)
         expected_sections = [
             "apk_overview",
             "library_detection",
             "tracker_analysis",
-            "security_assessment",
-            "string_analysis",
+            "in_depth_analysis",
         ]
 
         for section in expected_sections:
             assert section in output_data, f"Comprehensive analysis should include {section}"
+
+        security_files = [f for f in output_files if "_security_" in f.name]
+        assert security_files, "Comprehensive analysis should write the security results file"
+        with open(security_files[0]) as f:
+            assert "findings" in json.load(f), "Security results should contain findings"
 
         # Log analysis summary
         apk_size_mb = largest_apk.stat().st_size / (1024 * 1024)

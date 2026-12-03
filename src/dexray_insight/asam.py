@@ -47,6 +47,7 @@ import logging
 import os
 import sys
 import time
+import zipfile
 from datetime import datetime
 from pathlib import Path
 
@@ -916,6 +917,12 @@ def main():
         # Check if APK file exists
         if not Path(target_apk).exists():
             print(f"[-] APK file not found: {target_apk}", file=sys.stderr)
+            return 1
+
+        # Every APK is a ZIP archive; anything else would run the whole pipeline
+        # on garbage, print a few module errors and still exit 0.
+        if not zipfile.is_zipfile(target_apk):
+            print(f"[-] Error: not a valid APK (not a ZIP archive): {target_apk}", file=sys.stderr)
             return 1
 
         # Configuration was already created earlier
