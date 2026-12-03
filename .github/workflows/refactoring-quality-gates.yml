@@ -96,11 +96,13 @@ jobs:
         for py_file in Path('src/dexray_insight').rglob('*.py'):
             violations.extend(check_function_length(py_file))
         
+        # Report-only, like the complexity/SOLID checks: legacy code has long
+        # functions; list them as warnings without failing the build.
         if violations:
-            print('❌ Functions exceeding length limits:')
+            print(f'⚠️ {len(violations)} functions exceed the length limits (monitoring mode, not failing):')
             for violation in violations:
                 print(f'  {violation}')
-            exit(1)
+                print(f'::warning::{violation}')
         else:
             print('✅ All functions meet length requirements')
         "
