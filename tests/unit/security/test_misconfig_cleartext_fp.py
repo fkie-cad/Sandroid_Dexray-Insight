@@ -16,9 +16,7 @@ is kept. A cleartext-only finding is MEDIUM, not HIGH (base_analys.md A2).
 """
 
 from src.dexray_insight.core.base_classes import AnalysisSeverity
-from src.dexray_insight.security.security_misconfiguration_assessment import (
-    SecurityMisconfigurationAssessment,
-)
+from src.dexray_insight.security.security_misconfiguration_assessment import SecurityMisconfigurationAssessment
 
 
 def _strings(all_strings, urls=None):

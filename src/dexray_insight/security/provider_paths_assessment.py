@@ -41,7 +41,6 @@ finding is emitted as CONFIRMED with an explicit, conservative confidence.
 
 import logging
 from typing import Any
-from typing import Optional
 
 from lxml import etree
 
@@ -100,7 +99,7 @@ class ProviderPathsAssessment(BaseSecurityAssessment):
         self.owasp_category = _CAT_ACCESS_CONTROL
 
     def assess(
-        self, analysis_results: dict[str, Any], context: Optional[AnalysisContext] = None
+        self, analysis_results: dict[str, Any], context: AnalysisContext | None = None
     ) -> list[SecurityFinding]:
         """Assess provider declarations for path-scope and export weaknesses."""
         apk = self._get_apk(context)
@@ -130,7 +129,7 @@ class ProviderPathsAssessment(BaseSecurityAssessment):
     # ------------------------------------------------------------------ #
     # androguard access (all guarded — many apps lack these)
     # ------------------------------------------------------------------ #
-    def _get_apk(self, context: Optional[AnalysisContext]) -> Any | None:
+    def _get_apk(self, context: AnalysisContext | None) -> Any | None:
         """Return the androguard APK object, or None when unavailable."""
         if context is None or getattr(context, "androguard_obj", None) is None:
             return None
@@ -158,10 +157,7 @@ class ProviderPathsAssessment(BaseSecurityAssessment):
         androguard's ``AXMLPrinter``. Plain-XML bytes (as used by unit tests)
         are parsed directly. Returns None when the resource is absent/undecodable.
         """
-        if resource.startswith("res/") or resource.endswith(".xml"):
-            file_path = resource
-        else:
-            file_path = f"res/xml/{resource}.xml"
+        file_path = resource if resource.startswith("res/") or resource.endswith(".xml") else f"res/xml/{resource}.xml"
         try:
             data = apk.get_file(file_path)
         except Exception:

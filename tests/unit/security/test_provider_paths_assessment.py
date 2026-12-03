@@ -49,7 +49,7 @@ def _build_manifest(providers_xml: str, permissions_xml: str = "") -> etree._Ele
 
 def _paths_bytes(entries: str) -> bytes:
     """Build a FileProvider paths resource as plain-XML bytes."""
-    return f"<paths>{entries}</paths>".encode("utf-8")
+    return f"<paths>{entries}</paths>".encode()
 
 
 class _StubResources:

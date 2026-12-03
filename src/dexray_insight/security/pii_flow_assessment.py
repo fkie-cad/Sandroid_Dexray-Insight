@@ -120,7 +120,7 @@ PII_SINK_CATALOG: tuple[SinkDescriptor, ...] = (
     SinkDescriptor(
         name="Crashlytics.log/recordException",
         tracker="Crashlytics",
-        class_token="crashlytics",
+        class_token="crashlytics",  # noqa: S106 - a class-name token, not a secret
         methods=frozenset({"log", "recordException"}),
         off_device=True,
         tracker_keyword="crashlytics",
@@ -128,7 +128,7 @@ PII_SINK_CATALOG: tuple[SinkDescriptor, ...] = (
     SinkDescriptor(
         name="FirebaseAnalytics.logEvent",
         tracker="FirebaseAnalytics",
-        class_token="firebase/analytics",
+        class_token="firebase/analytics",  # noqa: S106 - a class-name token, not a secret
         methods=frozenset({"logEvent"}),
         off_device=True,
         tracker_keyword="firebase",
@@ -136,7 +136,7 @@ PII_SINK_CATALOG: tuple[SinkDescriptor, ...] = (
     SinkDescriptor(
         name="Branch.setIdentity",
         tracker="Branch",
-        class_token="branch",
+        class_token="branch",  # noqa: S106 - a class-name token, not a secret
         methods=frozenset({"setIdentity"}),
         off_device=True,
         tracker_keyword="branch",
@@ -144,7 +144,7 @@ PII_SINK_CATALOG: tuple[SinkDescriptor, ...] = (
     SinkDescriptor(
         name="Mixpanel.identify",
         tracker="Mixpanel",
-        class_token="mixpanel",
+        class_token="mixpanel",  # noqa: S106 - a class-name token, not a secret
         methods=frozenset({"identify"}),
         off_device=True,
         tracker_keyword="mixpanel",
@@ -152,7 +152,7 @@ PII_SINK_CATALOG: tuple[SinkDescriptor, ...] = (
     SinkDescriptor(
         name="android.util.Log",
         tracker="android.util.Log",
-        class_token="landroid/util/log",
+        class_token="landroid/util/log",  # noqa: S106 - a class-name token, not a secret
         methods=frozenset({"d", "v", "i", "w", "e"}),
         off_device=False,
         tracker_keyword="android.util.log",
@@ -329,9 +329,7 @@ class PIIFlowAssessment(BaseSecurityAssessment):
             return False
         if any(ch.isspace() for ch in value):
             return False
-        if "%" in value:
-            return False
-        return True
+        return "%" not in value
 
     # -------------------------------------------------------- precise xref
     def _xref_findings(
@@ -434,11 +432,8 @@ class PIIFlowAssessment(BaseSecurityAssessment):
         carries higher confidence than a bare column/field-name token.
         """
         status = VerificationStatus.NEEDS_DYNAMIC
-        if sink.off_device:
-            confidence = 0.7 if validated else 0.5
-        else:
-            # Local-log tier behavior kept as-is.
-            confidence = 0.55
+        # Local-log sinks (not off-device) keep their fixed 0.55.
+        confidence = (0.7 if validated else 0.5) if sink.off_device else 0.55
         return self._build_finding(
             source_label, sink, via, status, confidence, source_class, sink_class, coarse=False
         )

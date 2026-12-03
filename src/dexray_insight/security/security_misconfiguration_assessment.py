@@ -1224,9 +1224,8 @@ class SecurityMisconfigurationAssessment(BaseSecurityAssessment):
                 if self._config_trusts_user_certs(element):
                     domains = self._config_domains(element)
                     yield ("domain-config", ", ".join(domains) if domains else "(unspecified)")
-            elif tag == "debug-overrides":
-                if self._config_trusts_user_certs(element):
-                    yield ("debug-overrides", "*")
+            elif tag == "debug-overrides" and self._config_trusts_user_certs(element):
+                yield ("debug-overrides", "*")
 
     def _build_user_trust_anchor_finding(self, origin: str, scope_key: str) -> SecurityFinding:
         """Build one CONFIRMED A05 finding for a ``user`` trust anchor."""

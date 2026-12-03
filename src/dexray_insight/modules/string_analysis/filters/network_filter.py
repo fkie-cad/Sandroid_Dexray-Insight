@@ -341,10 +341,7 @@ class NetworkFilter:
         # The leading-octet guard preserves the INVARIANT that a routable IP with
         # a large leading octet (e.g. "52.7.0.0") is never dropped as a version.
         # Runs last so it can never reject a whitelisted IP handled above.
-        if octets[0] < _VERSION_LEADING_OCTET_MAX and self._is_likely_version_number(ip):
-            return False
-
-        return True
+        return not (octets[0] < _VERSION_LEADING_OCTET_MAX and self._is_likely_version_number(ip))
 
     def _is_likely_version_number(self, ip: str) -> bool:
         """

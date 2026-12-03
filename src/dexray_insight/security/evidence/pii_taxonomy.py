@@ -45,7 +45,7 @@ from ...privacy import validators as _validators
 from .descriptors import is_probably_placeholder
 
 
-class PIICategory(str, Enum):
+class PIICategory(str, Enum):  # noqa: UP042 - StrEnum would change str() of members in reports
     """Taxonomy of personal-data categories the Privacy assessment reasons about."""
 
     IDENTIFIER = "identifier"

@@ -347,9 +347,7 @@ class InsecureDesignAssessment(BaseSecurityAssessment):
         if any(marker in lowered for marker in cls._JS_BLOB_MARKERS):
             return True
         # Long minified blob that declares vars and uses statement separators.
-        if len(string) > 120 and "var " in lowered and ";" in string:
-            return True
-        return False
+        return bool(len(string) > 120 and "var " in lowered and ";" in string)
 
     def _any_pattern_matches(self, patterns: list[str], string: str) -> bool:
         """Return True if any regex in ``patterns`` matches ``string`` (case-insensitive)."""

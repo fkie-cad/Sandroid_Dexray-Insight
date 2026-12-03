@@ -15,14 +15,12 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "src"))
 
 from dexray_insight.security.evidence import matches_algorithm_token  # noqa: E402
-from dexray_insight.security.evidence.pii_taxonomy import (  # noqa: E402
-    ENCRYPTION_AT_REST_TOKENS,
-    PII_TAXONOMY,
-    PIICategory,
-    PIIPattern,
-    PIIValidator,
-    is_placeholder_or_library_email,
-)
+from dexray_insight.security.evidence.pii_taxonomy import ENCRYPTION_AT_REST_TOKENS  # noqa: E402
+from dexray_insight.security.evidence.pii_taxonomy import PII_TAXONOMY  # noqa: E402
+from dexray_insight.security.evidence.pii_taxonomy import PIICategory  # noqa: E402
+from dexray_insight.security.evidence.pii_taxonomy import PIIPattern  # noqa: E402
+from dexray_insight.security.evidence.pii_taxonomy import PIIValidator  # noqa: E402
+from dexray_insight.security.evidence.pii_taxonomy import is_placeholder_or_library_email  # noqa: E402
 
 
 def _pattern(name):

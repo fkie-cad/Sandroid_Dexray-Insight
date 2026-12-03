@@ -15,7 +15,8 @@ Covers the recently implemented fixes:
 
 import pytest
 
-from src.dexray_insight.core.base_classes import AnalysisSeverity, VerificationStatus
+from src.dexray_insight.core.base_classes import AnalysisSeverity
+from src.dexray_insight.core.base_classes import VerificationStatus
 from src.dexray_insight.security.broken_access_control_assessment import BrokenAccessControlAssessment
 
 

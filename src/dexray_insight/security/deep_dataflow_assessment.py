@@ -49,9 +49,9 @@ Detectors:
     C2  Debuggable-gated security control (CWE-693)
 """
 
+import contextlib
 import logging
 from typing import Any
-from typing import Optional
 
 from ..core.base_classes import AnalysisContext
 from ..core.base_classes import AnalysisSeverity
@@ -89,7 +89,7 @@ _INTENT_SINK_TOKENS = (
     "sendbroadcast",
     "startservice",
 )
-_SELF_TARGET_TOKEN = "setpackage"
+_SELF_TARGET_TOKEN = "setpackage"  # noqa: S105 - an API-name token, not a secret
 
 # 7b - URI param -> WebView
 _URI_SOURCE_TOKENS = ("getdata", "getqueryparameter")
@@ -99,7 +99,7 @@ _WEBVIEW_SINK_TOKENS = (
     "loaddata",
     "evaluatejavascript",
 )
-_JS_INTERFACE_TOKEN = "addjavascriptinterface"
+_JS_INTERFACE_TOKEN = "addjavascriptinterface"  # noqa: S105 - an API-name token, not a secret
 
 # 7c - IPC-reachable deserialization
 _DESERIALIZE_TOKENS = (
@@ -178,7 +178,7 @@ class _MethodView:
                 callee = call[1].get_method()
                 callee_class = str(callee.get_class_name())
                 callee_name = str(callee.get_name())
-            except Exception:
+            except Exception:  # noqa: S112 - skip methods Androguard can't resolve
                 continue
             self.callees.append((callee_class, callee_name))
             self.callee_names_lc.add(callee_name.lower())
@@ -225,10 +225,8 @@ class _MethodView:
         obj = field
         unwrap = getattr(obj, "get_field", None)
         if callable(unwrap):
-            try:
+            with contextlib.suppress(Exception):
                 obj = unwrap()
-            except Exception:
-                pass
         name = _MethodView._safe(obj.get_name) if hasattr(obj, "get_name") else ""
         cls = _MethodView._safe(obj.get_class_name) if hasattr(obj, "get_class_name") else ""
         return name, cls
@@ -275,7 +273,7 @@ class DeepDataflowAssessment(BaseSecurityAssessment):
     # Entry point
     # ------------------------------------------------------------------ #
     def assess(
-        self, analysis_results: dict[str, Any], context: Optional[AnalysisContext] = None
+        self, analysis_results: dict[str, Any], context: AnalysisContext | None = None
     ) -> list[SecurityFinding]:
         """Run the deep detectors, or return [] when not in deep mode.
 
@@ -295,7 +293,7 @@ class DeepDataflowAssessment(BaseSecurityAssessment):
         )
 
     def _assess_deep(
-        self, analysis_results: dict[str, Any], context: Optional[AnalysisContext]
+        self, analysis_results: dict[str, Any], context: AnalysisContext | None
     ) -> list[SecurityFinding]:
         """Run the xref-driven detectors (the create_xref-heavy work)."""
         dx = self._get_dx(context)
@@ -322,7 +320,7 @@ class DeepDataflowAssessment(BaseSecurityAssessment):
         for method in methods or []:
             try:
                 view = _MethodView(method)
-            except Exception:
+            except Exception:  # noqa: S112 - skip methods Androguard can't resolve
                 continue
             self._scan_method(view, exported, findings)
 
@@ -403,7 +401,7 @@ class DeepDataflowAssessment(BaseSecurityAssessment):
     # Deep gate + xref hook
     # ------------------------------------------------------------------ #
     @staticmethod
-    def _is_deep_mode(context: Optional[AnalysisContext]) -> bool:
+    def _is_deep_mode(context: AnalysisContext | None) -> bool:
         """Hard deep gate — true only when deep mode is explicitly signalled."""
         cfg = getattr(context, "config", {}) or {}
         if not isinstance(cfg, dict):
@@ -416,7 +414,7 @@ class DeepDataflowAssessment(BaseSecurityAssessment):
         nested = beh.get("deep_mode") if isinstance(beh, dict) else None
         return bool(cfg.get("deep_mode") or nested)
 
-    def _get_dx(self, context: Optional[AnalysisContext]) -> Any | None:
+    def _get_dx(self, context: AnalysisContext | None) -> Any | None:
         """Return the androguard Analysis object with xrefs built, or None."""
         if context is None or getattr(context, "androguard_obj", None) is None:
             return None

@@ -41,6 +41,7 @@ bare literals are NEEDS_REVIEW.
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import re
 from typing import Any
@@ -433,10 +434,8 @@ class PIIAssessment(BaseSecurityAssessment):
         corpus.extend(x for x in (string_data.get("urls") or []) if isinstance(x, str))
         corpus.extend(x for x in (string_data.get("all_strings") or []) if isinstance(x, str))
         if context is not None:
-            try:
+            with contextlib.suppress(Exception):
                 corpus.extend(x for x in context.get_dex_strings() if isinstance(x, str))
-            except Exception:
-                pass
 
         seen: set[str] = set()
         matches: list[str] = []
@@ -486,10 +485,8 @@ class PIIAssessment(BaseSecurityAssessment):
         string_data = self._section(analysis_results, "string_analysis")
         corpus: list[str] = [x for x in (string_data.get("all_strings") or []) if isinstance(x, str)]
         if context is not None:
-            try:
+            with contextlib.suppress(Exception):
                 corpus.extend(x for x in context.get_dex_strings() if isinstance(x, str))
-            except Exception:
-                pass
         return corpus
 
     @staticmethod
@@ -503,10 +500,7 @@ class PIIAssessment(BaseSecurityAssessment):
         # androidx.security.crypto, net.sqlcipher, SupportFactory) count now. A
         # genuine Jetpack MasterKey usage still qualifies via its mandatory
         # ``androidx.security.crypto`` package reference.
-        for text in corpus:
-            if any(matches_algorithm_token(text, tok) for tok in ENCRYPTION_AT_REST_TOKENS):
-                return True
-        return False
+        return any(any(matches_algorithm_token(text, tok) for tok in ENCRYPTION_AT_REST_TOKENS) for text in corpus)
 
     @staticmethod
     def _is_library_ddl(ddl: str) -> bool:

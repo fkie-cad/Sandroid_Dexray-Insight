@@ -16,9 +16,7 @@ Covers ``LibraryDetectionModule._perform_similarity_detection``:
 import unittest
 from unittest.mock import Mock
 
-from src.dexray_insight.modules.library_detection.library_detection_module import (
-    LibraryDetectionModule,
-)
+from src.dexray_insight.modules.library_detection.library_detection_module import LibraryDetectionModule
 
 
 def _make_module():

@@ -20,11 +20,11 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "src"))
 
+import dexray_insight.security.deep_cache as deep_cache  # noqa: E402
 from dexray_insight.core.base_classes import AnalysisSeverity  # noqa: E402
 from dexray_insight.core.base_classes import FileLocation  # noqa: E402
 from dexray_insight.core.base_classes import SecurityFinding  # noqa: E402
 from dexray_insight.core.base_classes import VerificationStatus  # noqa: E402
-import dexray_insight.security.deep_cache as deep_cache  # noqa: E402
 from dexray_insight.security.deep_cache import cached_deep_findings  # noqa: E402
 from dexray_insight.security.deep_cache import finding_from_dict  # noqa: E402
 from dexray_insight.security.deep_cache import findings_from_cache  # noqa: E402
@@ -296,7 +296,7 @@ class TestDeepDataflowCacheIntegration:
         class _ExplodingAndroguard:
             calls = 0
 
-            def get_androguard_analysis_obj(self_inner):
+            def get_androguard_analysis_obj(self_inner):  # noqa: N805 - `self` is the enclosing test
                 self_inner.calls += 1
                 raise AssertionError("create_xref must not run on a cache hit")
 

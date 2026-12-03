@@ -23,16 +23,15 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "src"))
 
-from dexray_insight.core.base_classes import AnalysisSeverity, VerificationStatus  # noqa: E402
+from dexray_insight.core.base_classes import AnalysisSeverity  # noqa: E402
+from dexray_insight.core.base_classes import VerificationStatus  # noqa: E402
+from dexray_insight.modules.library_detection.engines.apktool_detection_engine import PATH_SCRAPE_EVIDENCE  # noqa: E402
 from dexray_insight.modules.library_detection.engines.apktool_detection_engine import (  # noqa: E402
-    PATH_SCRAPE_EVIDENCE,
     ApktoolDetectionEngine,
 )
 from dexray_insight.results.LibraryDetectionResults import DetectedLibrary  # noqa: E402
-from dexray_insight.security.cve.models.vulnerability import (  # noqa: E402
-    CVESeverity,
-    CVEVulnerability,
-)
+from dexray_insight.security.cve.models.vulnerability import CVESeverity  # noqa: E402
+from dexray_insight.security.cve.models.vulnerability import CVEVulnerability  # noqa: E402
 from dexray_insight.security.cve_assessment import CVEAssessment  # noqa: E402
 
 

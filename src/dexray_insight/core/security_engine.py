@@ -272,10 +272,8 @@ class SecurityAssessmentEngine:
             _, review_mass = self._calculate_risk_score_v2(
                 [f for f in all_findings if id(f) not in confirmed_ids]
             )
-            if self.headline_mode == "raw":
-                overall_risk_score = raw_normalized
-            else:  # "confirmed" (default)
-                overall_risk_score = confirmed_score
+            # headline_mode "confirmed" is the default
+            overall_risk_score = raw_normalized if self.headline_mode == "raw" else confirmed_score
         owasp_categories = list({finding.category for finding in all_findings})
 
         summary = {

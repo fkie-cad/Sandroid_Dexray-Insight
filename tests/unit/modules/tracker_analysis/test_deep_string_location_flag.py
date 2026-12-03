@@ -12,9 +12,7 @@ collection (and therefore tracker detection input) still works when it is off.
 from unittest.mock import MagicMock
 
 from src.dexray_insight.core.base_classes import AnalysisContext
-from src.dexray_insight.modules.tracker_analysis.tracker_analysis_module import (
-    TrackerAnalysisModule,
-)
+from src.dexray_insight.modules.tracker_analysis.tracker_analysis_module import TrackerAnalysisModule
 
 
 def _make_module(config=None):
